@@ -16,6 +16,12 @@ app.get("/todos", (req, res) => {
 
 // POST New – Create
 app.post("/todos", (req, res) => {
+  // 1. Add this validation check first
+  if (!req.body.task) {
+    return res.status(400).json({ error: "The 'task' field is required" });
+  }
+
+  // 2. Your existing creation code stays below it
   const newTodo = { id: todos.length + 1, ...req.body }; // Auto-ID
   todos.push(newTodo);
   res.status(201).json(newTodo); // Echo back
@@ -50,3 +56,19 @@ app.use((err, req, res, next) => {
 
 const PORT = 3002;
 app.listen(PORT, () => console.log(`Server on port ${PORT}`));
+
+// 1. GET /todos/:id (Single Read)
+app.get("/todos/:id", (req, res) => {
+  const id = parseInt(req.params.id);
+  const todo = todos.find((t) => t.id === id);
+  if (!todo) {
+    return res.status(404).json({ error: "Todo not found" });
+  }
+  res.status(200).json(todo);
+});
+
+// 2. GET /todos/active (Array Bonus - Put this ABOVE the /:id route if possible)
+app.get("/todos/active", (req, res) => {
+  const activeTodos = todos.filter((t) => !t.completed);
+  res.status(200).json(activeTodos);
+});
